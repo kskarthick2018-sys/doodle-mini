@@ -5,10 +5,12 @@ COPY pom.xml .
 COPY .mvn .mvn
 COPY mvnw .
 RUN chmod +x mvnw
+# Install curl (required by Maven wrapper to download Maven on Alpine)
+RUN apk add --no-cache curl
 # Download dependencies first (layer cache)
-RUN ./mvnw dependency:go-offline -q
+RUN ./mvnw dependency:go-offline
 COPY src ./src
-RUN ./mvnw package -DskipTests -q
+RUN ./mvnw clean package -DskipTests
 
 # Stage 2: Run
 FROM eclipse-temurin:21-jre-alpine
